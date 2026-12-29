@@ -1,55 +1,54 @@
-# FocusIsland · Floating focus timer and media controls
+# FocusIsland · A floating focus timer and media player for Windows
 
-[![Windows build and tests](https://github.com/ksrflexy/FocusIsland/actions/workflows/windows.yml/badge.svg)](https://github.com/ksrflexy/FocusIsland/actions/workflows/windows.yml)
+[![Windows tests](https://github.com/ksrflexy/FocusIsland/actions/workflows/windows.yml/badge.svg)](https://github.com/ksrflexy/FocusIsland/actions/workflows/windows.yml)
 
-Floating timer with media keys, battery status and a session completion alert.
+Start a focus session, pause your music and check your battery without leaving your current window.
 
-Odağını korurken müziği ve süreyi yüzen panelden yönet.
+**[Download 0.2.0 · Windows x64 ZIP](https://github.com/ksrflexy/FocusIsland/raw/refs/heads/main/FocusIsland-win-x64.zip)** · [SHA-256](SHA256SUMS.txt) · [Releases](https://github.com/ksrflexy/FocusIsland/releases) · [Türkçe](#türkçe)
 
-**[Download for Windows x64 · ZIP](https://github.com/ksrflexy/FocusIsland/raw/refs/heads/main/FocusIsland-win-x64.zip)** · [Türkçe](#başlangıç) · [English](#english) · [SHA-256](SHA256SUMS.txt) · [Releases](https://github.com/ksrflexy/FocusIsland/releases)
+![Expanded island with sample media and power information](island.png)
 
-<sub>v0.1.0 preview · .NET Framework 4.8 · Unsigned · TR / EN</sub>
+*Sample track, device, battery and audio levels rendered using the app’s drawing code. Windows integration depends on your hardware and media player.*
 
-![FocusIsland · WinForms preview](preview.png)
+## Get started
 
-*Mono üzerinde gerçek arayüz, örnek veriler. Windows görünümü farklılık gösterebilir.*
+1. Extract the ZIP and run FocusIsland.exe as a regular user. This unsigned preview targets Windows 10 version 2004 or later and Windows 11 x64 with .NET Framework 4.8. Keep Windows protections enabled.
+2. Choose 5, 15, 25 or 50 minutes and press Start. A new preset resets the timer. Click Show island and minimize the dashboard.
+3. Drag the island to move it. Click to expand or collapse. Right-click to restore the dashboard. The ring toggles the timer. Music buttons send system media keys to the active player.
+4. Choose one of four accent colors. Settings control always-on-top, transitions, alerts, connected Bluetooth names and automatic update checks. Language and preferences persist locally.
 
-## Başlangıç
+| Dashboard shortcut | Action |
+| --- | --- |
+| Space | Start or pause |
+| I | Show or hide island |
+| S / Esc | Toggle or leave settings |
 
-1. 5, 15, 25 veya 50 dakika seç ve başlat. Süreyi değiştirmek sayacı sıfırlar.
-2. Adayı aç ve ana pencereyi küçült. Saati sürükleyerek paneli taşı. Saat simgesi sayacı duraklatır veya devam ettirir.
-3. Önceki, oynat / duraklat ve sonraki tuşları etkin oynatıcıya medya komutu gönderir. Süre bitince panel renk değiştirir ve sistem uyarı sesi çalar.
+![FocusIsland dashboard with sample data](preview.png)
 
-Pil yüzdesi desteklenen cihazlarda görünür. Sistem bildirimlerini okumaz. Ana pencere kapanınca sayaç durur.
+## Integrations and privacy
 
-## English
+- Song title, artist and cover are read from the Windows media session when supported by the player. The landscape is a fallback cover. The live bars show recent output peaks from the default audio device. The microphone is never opened.
+- Bluetooth display is opt-in. It lists up to two connected Bluetooth Classic device names when available. The percentage is the computer battery. AC is shown when there is no reading.
+- Alerts cover timer completion, track changes and device status. The app does not read messages from other applications.
+- Automatic update checks are off by default. If enabled, the app checks public GitHub releases on launch and offers to open the releases page. Installation is manual. Preferences live in %LOCALAPPDATA%\FocusIsland. No telemetry.
+- This preview has automated logic and rendering tests. Real playback, device detection and display scaling can vary. [Report an issue](https://github.com/ksrflexy/FocusIsland/issues) with your Windows version and player name. Omit personal data.
 
-Choose a duration, start the timer, open the island and drag its clock. Media keys target the active player. Only timer completion alerts are shown.
+## Türkçe
 
-## Windows
+ZIP’i ayıkla ve FocusIsland.exe dosyasını normal kullanıcı olarak aç. Windows 10 2004 veya üzeri ya da Windows 11 x64 ve .NET Framework 4.8 gerekir. Bu ön sürüm imzasızdır. Güvenlik ayarlarını açık tut.
 
-Windows 10/11 x64 · .NET Framework 4.8 · Türkçe / English · 0.1.0 preview
+Süre seçip Başlat’a bas. Adayı göster düğmesiyle paneli aç. Sürükleyerek taşı, tıklayarak genişlet ve sağ tıklayarak ana pencereye dön. Türkçe ve İngilizce arasında anında geçiş yapabilirsin.
 
-ZIP’i tamamen ayıkla. FocusIsland.exe dosyasını normal kullanıcı olarak aç. Bu sürüm imzasızdır. Windows güvenlik ayarlarını açık tut. Dil değişikliği yeniden açınca geçerlidir.
+Medya adı ve kapak desteği oynatıcıya bağlıdır. Ses çubukları bilgisayarın çıkış seviyesini, yüzde ise bilgisayarın pilini gösterir. Bluetooth ve güncelleme kontrolünü Ayarlar’dan açabilirsin. Yeni sürümü kendin kurarsın.
 
-Extract the whole ZIP. Run FocusIsland.exe as a standard user. Unsigned preview. Keep Windows protections enabled. Restart to switch languages. Local data is stored under %LOCALAPPDATA%\FocusIsland.
+## Build
 
-Batuhan Keser · https://github.com/ksrflexy
-
-## Build and test
-
-Open FocusIsland.csproj in Visual Studio 2022 with .NET desktop development or run the following in PowerShell with a .NET SDK and the .NET Framework 4.8 targeting pack.
+Open FocusIsland.csproj with Visual Studio 2022 and the .NET desktop workload, or use the .NET SDK with the .NET Framework 4.8 targeting pack. The project references Microsoft.Windows.SDK.Contracts for Windows media and Bluetooth APIs.
 
 ```powershell
 dotnet build FocusIsland.csproj -c Release
 $p = Start-Process .\bin\Release\net48\FocusIsland.exe -ArgumentList '--test' -Wait -PassThru
-if ($p.ExitCode -ne 0) { throw "Self-test failed" }
+if ($p.ExitCode -ne 0) { throw "FocusIsland checks failed" }
 ```
 
-Checks minute boundaries and clamping. Check media keys, focus completion and battery reporting on Windows.
-
-Preview built with Roslyn against the .NET Framework 4.8 reference assemblies. Logic checks and UI smoke tests ran on Mono. Physical Windows testing is pending.
-
-## Changes
-
-[0.1.0 · First public preview](CHANGELOG.md). [Report a problem](https://github.com/ksrflexy/FocusIsland/issues) with the app name and Windows version. Omit personal paths and data.
+[Changes](CHANGELOG.md) · [Batuhan Keser](https://github.com/ksrflexy)

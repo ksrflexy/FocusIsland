@@ -1,13 +1,12 @@
-## FocusIsland 0.1.0 · Preview
+## FocusIsland 0.2.0 · Windows x64 preview
 
-Floating timer with media keys, battery status and a session completion alert.
+- Click the compact island to expand media and timer controls. Drag to reposition and right-click for the dashboard.
+- See track metadata and cover art from compatible Windows players, live playback levels and PC battery status.
+- Customize four colors, alerts, transitions, connected Bluetooth names and optional GitHub update checks.
+- Choose English or Turkish instantly. Settings persist across launches.
 
-Odağını korurken müziği ve süreyi yüzen panelden yönet.
+Windows 10 version 2004 or later / Windows 11 x64 · .NET Framework 4.8 · Unsigned preview.
 
-**Windows 10/11 x64 · .NET Framework 4.8 · TR / EN**
+Extract FocusIsland-win-x64.zip and run FocusIsland.exe. ZIP’i ayıkla ve FocusIsland.exe dosyasını aç.
 
-Extract `FocusIsland-win-x64.zip` and run `FocusIsland.exe`. Unsigned preview. Keep Windows protections enabled.
-
-ZIP’i ayıkla ve `FocusIsland.exe` dosyasını aç. Bu ön sürüm imzasızdır. Windows güvenlik ayarlarını açık tut.
-
-[Usage / Kullanım](https://github.com/ksrflexy/FocusIsland#başlangıç) · [Issues](https://github.com/ksrflexy/FocusIsland/issues)
+[Guide / Türkçe rehber](https://github.com/ksrflexy/FocusIsland#türkçe) · [Previous version](https://github.com/ksrflexy/FocusIsland/releases/tag/v0.1.0)
