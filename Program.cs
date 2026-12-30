@@ -19,7 +19,7 @@ using Windows.Foundation;
 using Timer = System.Windows.Forms.Timer;
 using Point = System.Drawing.Point;
 using Size = System.Drawing.Size;
-[assembly:System.Reflection.AssemblyVersion("0.2.0.0")]
+[assembly:System.Reflection.AssemblyVersion("0.2.1.0")]
 [assembly:System.Reflection.AssemblyProduct("FocusIsland")]
 [assembly:System.Reflection.AssemblyCompany("Batuhan Keser")]
 namespace FocusIsland
@@ -375,7 +375,7 @@ static class Art
                  ? s.T("Paneli taşı • Genişletmek için dokun", "Drag to move the island. Click to expand.")
                  : s.notice,
              29, 506, 676, 39, 14, muted);
-        Text(g, "v0.2.0", 721, 506, 71, 39, 14, a, true);
+        Text(g, "v0.2.1", 721, 506, 71, 39, 14, a, true);
     }
 }
 [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")]
@@ -469,7 +469,7 @@ static class WindowsInfo
     {
         using (var c = new WebClient())
         {
-            c.Headers["User-Agent"] = "FocusIsland/0.2.0";
+            c.Headers["User-Agent"] = "FocusIsland/0.2.1";
             var response =
                 c.DownloadString("https://api.github.com/repos/ksrflexy/FocusIsland/releases?per_page=10");
             var entries = new System.Web.Script.Serialization.JavaScriptSerializer()
@@ -477,7 +477,7 @@ static class WindowsInfo
             return entries.Any(x =>
                                    x.ContainsKey("tag_name") &&
                                    Version.TryParse(x["tag_name"].ToString().TrimStart('v'), out Version v) &&
-                                   v > new Version(0, 2, 0));
+                                   v > new Version(0, 2, 1));
         }
     }
 }
@@ -520,7 +520,8 @@ class Island : Form
                 old.Dispose();
         }
     }
-    public void Step()
+    public bool Animating { get { return amount != (expanded ? 1 : 0); } }
+    public void Step(bool redraw = true)
     {
         float target = expanded ? 1 : 0;
         float d = target - amount;
@@ -533,7 +534,8 @@ class Island : Form
             if (Bottom > r.Bottom)
                 Top = r.Bottom - Height;
         }
-        Invalidate();
+        if (redraw || d != 0)
+            Invalidate();
     }
     protected override void OnPaint(PaintEventArgs e) { Art.Pill(e.Graphics, state, amount); }
     protected override void OnMouseDown(MouseEventArgs e)
@@ -593,7 +595,17 @@ class Dashboard : Form
     bool settings, reading, radio;
     Timer timer = new Timer { Interval = 33 };
     Meter meter;
-    long tick;
+    readonly Stopwatch uptime = Stopwatch.StartNew();
+    long nextTrack, nextRadio, nextBattery, nextEndpoint, nextPeak, nextPaint;
+    int lastSecond = -1;
+    bool activeAudio;
+    static bool Due(long now, ref long next, int delay)
+    {
+        if (now < next)
+            return false;
+        next = now + delay;
+        return true;
+    }
     DateTime clearAt;
     string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                               "FocusIsland");
@@ -658,6 +670,8 @@ class Dashboard : Form
         if (a == 3)
         {
             s.Toggle();
+            Invalidate();
+            dock?.Invalidate();
             return;
         }
         byte key = (byte)(a == 0 ? 177 : a == 1 ? 179 : 176);
@@ -853,10 +867,15 @@ class Dashboard : Form
             settings = false;
         if (e.KeyCode == Keys.S)
             settings = !settings;
+        Invalidate();
     }
     void RefreshData()
     {
-        tick++;
+        long now = uptime.ElapsedMilliseconds;
+        bool visible = WindowState != FormWindowState.Minimized && Visible;
+        bool visualizer = dock != null || (visible && !settings);
+        bool redraw = Due(now, ref nextPaint, 1000) || lastSecond != s.left;
+        lastSecond = s.left;
         if (s.notice != "" && DateTime.Now >= clearAt)
             s.notice = "";
         if (!s.done && s.left == 0)
@@ -873,11 +892,11 @@ class Dashboard : Form
         }
         if (Environment.OSVersion.Platform == PlatformID.Win32NT)
         {
-            if (tick % 60 == 1)
+            if (Due(now, ref nextTrack, 2000))
                 ReadTrack();
-            if (tick % 300 == 1)
+            if (Due(now, ref nextRadio, 10000))
                 Bluetooth();
-            if (tick % 150 == 1)
+            if (Due(now, ref nextBattery, 5000))
             {
                 try
                 {
@@ -892,12 +911,12 @@ class Dashboard : Form
                     s.battery = -1;
                 }
             }
-            if (tick % 2 == 1)
+            if (visualizer && Due(now, ref nextPeak, activeAudio ? 60 : 160))
             {
                 float v = 0;
                 try
                 {
-                    if (tick % 451 == 1 || meter == null && tick % 61 == 1)
+                    if (Due(now, ref nextEndpoint, 15000))
                         meter = WindowsInfo.Output();
                     if (meter != null)
                         meter.GetPeakValue(out v);
@@ -905,14 +924,30 @@ class Dashboard : Form
                 catch
                 {
                     meter = null;
+                    nextEndpoint = now + 2000;
                 }
-                s.Peak(v);
+                // Drain the last non-zero bars, then stop repainting silent frames.
+                if (v > 0 || activeAudio)
+                {
+                    s.Peak(v);
+                    activeAudio = s.peaks.Any(value => value > 0);
+                    redraw = true;
+                }
             }
         }
+        if (!visualizer && activeAudio)
+        {
+            Array.Clear(s.peaks, 0, s.peaks.Length);
+            activeAudio = false;
+        }
         if (dock != null)
-            dock.Step();
-        if (tick % 2 == 1 && WindowState != FormWindowState.Minimized)
+            dock.Step(redraw);
+        if (visible && redraw)
             Invalidate();
+        // The countdown uses Stopwatch, independent of the display cadence.
+        int interval = dock != null && dock.Animating ? 33 : activeAudio ? 66 : visualizer ? 160 : 400;
+        if (timer.Interval != interval)
+            timer.Interval = interval;
     }
     public Dashboard()
     {

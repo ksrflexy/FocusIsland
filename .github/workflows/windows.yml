@@ -36,7 +36,7 @@ jobs:
 
   preview:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'faffef272d7daa9371289fb7876b231acdf12c00'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'c61ca76cc555683e2b26e92f16f5817a47a921cc'
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -45,12 +45,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Publish the tested v0.2.0 preview
+      - name: Publish the tested v0.2.1 preview
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c SHA256SUMS.txt
-          gh release create v0.2.0 'FocusIsland-win-x64.zip' SHA256SUMS.txt \
-            --target "$GITHUB_SHA" --title 'FocusIsland 0.2.0 · Windows x64' \
+          gh release create v0.2.1 'FocusIsland-win-x64.zip' SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title 'FocusIsland 0.2.1 · Windows x64' \
             --prerelease --notes-file CHANGELOG.md
-          gh release view v0.2.0 --json url,assets
+          gh release view v0.2.1 --json url,assets

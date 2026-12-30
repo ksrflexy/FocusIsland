@@ -4,7 +4,7 @@
 
 Start a focus session, pause your music and check your battery without leaving your current window.
 
-**[Download 0.2.0 · Windows x64 ZIP](https://github.com/ksrflexy/FocusIsland/raw/refs/heads/main/FocusIsland-win-x64.zip)** · [SHA-256](SHA256SUMS.txt) · [Releases](https://github.com/ksrflexy/FocusIsland/releases) · [Türkçe](#türkçe)
+**[Download 0.2.1 · Windows x64 ZIP](https://github.com/ksrflexy/FocusIsland/raw/refs/heads/main/FocusIsland-win-x64.zip)** · [SHA-256](SHA256SUMS.txt) · [Releases](https://github.com/ksrflexy/FocusIsland/releases) · [Türkçe](#türkçe)
 
 ![Expanded island with sample media and power information](island.png)
 
